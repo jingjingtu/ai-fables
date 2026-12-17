@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>每日一寓 · AI 知识图鉴</title>
+  <meta name="description" content="每天 3 分钟，用一则寓言读懂一个 AI 概念。通俗寓言 · 悬念揭晓 · 隐喻映射 · PM 面试话术。" />
+  <meta property="og:title" content="每日一寓 · AI 知识图鉴" />
+  <meta property="og:description" content="每天 3 分钟，用一则寓言读懂一个 AI 概念。" />
+  <meta name="theme-color" content="#F9F7F2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C04838'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23F9F7F2' font-family='serif'%3E寓%3C/text%3E%3C/svg%3E" />
+  <script>
+    // 首屏前应用主题，避免闪烁
+    (function () {
+      try {
+        var t = localStorage.getItem('fables.theme');
+        if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <!-- 顶部状态栏 -->
+  <header class="masthead" id="masthead">
+    <div class="masthead__inner">
+      <a class="brand" href="#/" aria-label="每日一寓 首页">
+        <span class="brand__seal" aria-hidden="true">寓</span>
+        <span class="brand__text">
+          <span class="brand__name">每日一寓</span>
+          <span class="brand__sub">AI FABLES</span>
+        </span>
+      </a>
+      <div class="masthead__issue" id="issueMeta" aria-live="polite"></div>
+      <nav class="masthead__actions" aria-label="工具">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换日夜模式">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
+        </button>
+        <button class="icon-btn" id="drawerOpen" type="button" aria-label="收藏与往期" aria-controls="drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>
+          <span class="badge" id="favBadge" hidden>0</span>
+        </button>
+      </nav>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <div class="loading" id="loading">
+      <span class="loading__seal">寓</span>
+      <p>正在翻开今天的一页…</p>
+    </div>
+    <article class="story" id="story" hidden></article>
+  </main>
+
+  <footer class="colophon">
+    <div class="colophon__rule"></div>
+    <p class="colophon__title">每日一寓 · AI 知识图鉴</p>
+    <p class="colophon__desc">每天三分钟，一则寓言，读懂一个 AI 概念。</p>
+    <p class="colophon__meta">寓言 · 揭晓 · 映射 · 话术 &nbsp;/&nbsp; <span id="yearNow"></span></p>
+  </footer>
+
+  <!-- 收藏与往期抽屉 -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="收藏与往期" role="dialog">
+    <div class="drawer__head">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" role="tab" data-tab="archive" aria-selected="true">往期</button>
+        <button class="tab" role="tab" data-tab="favorites" aria-selected="false">收藏</button>
+      </div>
+      <button class="icon-btn" id="drawerClose" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer__stats" id="drawerStats"></div>
+    <ol class="toc" id="tocList"></ol>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
