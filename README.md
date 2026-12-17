@@ -1,6 +1,6 @@
-# 每日一寓 · AI 知识图鉴（AI Fables）
+# 一则 / OneFable
 
-每天 3 分钟，用一则寓言读懂一个 AI 概念：**寓言故事 → 悬念揭晓 → 隐喻映射 → PM 面试话术**。
+每天一则故事，读懂一个 AI 概念。**寓言故事 → 悬念揭晓 → 隐喻映射 → PM 面试话术**。
 
 - 在线访问：https://jingjingtu.github.io/ai-fables/
 - 纯静态：`index.html` + `style.css` + `app.js` + `data/stories.json`，零服务器、零运维

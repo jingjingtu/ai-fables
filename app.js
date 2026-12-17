@@ -1,5 +1,5 @@
 /* ==========================================================================
-   每日一寓 · AI 知识图鉴 — app.js
+   一则 OneFable — app.js
    数据：data/stories.json   状态：localStorage（无需登录）
    ========================================================================== */
 (function () {
@@ -153,7 +153,7 @@
     return '<div class="cover" style="' + style + '">' +
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(s.title) + ' 封面">' +
       '<rect width="' + W + '" height="' + H + '" fill="var(--cbg)"/>' + out.join('') + '</svg>' +
-      '<span class="cover__no">' + esc(s.id) + '</span><span class="cover__tag">FABLE</span></div>';
+      '<span class="cover__no">' + esc(s.id) + '</span><span class="cover__tag">OneFable</span></div>';
   }
 
   /* ---------------- Render ---------------- */
@@ -188,7 +188,7 @@
         : coverSVG(s)) + '</header>' +
 
       '<div class="story__intro">' +
-        '<p class="kicker"><span class="kicker__cat">第 ' + esc(s.id) + ' 期 · 寓言</span><span class="kicker__sep"></span><span>' + fmtDate(s.date) + '</span></p>' +
+        '<p class="kicker"><span class="kicker__cat">第 ' + esc(s.id) + ' 则</span><span class="kicker__sep"></span><span>' + fmtDate(s.date) + '</span></p>' +
         '<h1 class="story__title">' + esc(s.title) + '</h1>' +
         '<p class="story__meta"><span>' + ICON.clock + '约 ' + readMinutes(s) + ' 分钟</span>' +
         '<span>' + ICON.para + (s.storyParagraphs || []).length + ' 段</span>' +
@@ -243,7 +243,7 @@
     el.classList.remove('is-entering'); void el.offsetWidth; el.classList.add('is-entering');
 
     $('#issueMeta').innerHTML = '<b>No.' + esc(s.id) + '</b><span class="issue-date"><span class="dot"></span>' + esc((s.date || '').replace(/-/g, '.')) + '</span>';
-    document.title = s.title + ' · 每日一寓';
+    document.title = s.title + ' — 一则 OneFable';
 
     bindStory();
     refreshEngage();
@@ -294,7 +294,7 @@
       : '<span class="checkin__big">打卡</span><span class="checkin__small">今日已学</span>';
     var st = liveStreak();
     $('#engageTitle').textContent = done ? (st > 1 ? '连续学习第 ' + st + ' 天' : '今天也学到了一点') : '今天学懂了吗？';
-    $('#engageDesc').textContent = done ? '明天同一时间，下一则寓言在等你。' : '读完故事、揭晓概念，盖上今天的印章。';
+    $('#engageDesc').textContent = done ? '明天同一时间，下一则故事在等你。' : '读完故事、揭晓概念，盖上今天的印章。';
     $('#stStreak').textContent = st;
     $('#stBest').textContent = Math.max(state.best, st);
     $('#stRead').textContent = state.read.length;
@@ -346,9 +346,9 @@
   }
   function share() {
     var url = location.href.split('#')[0] + '#/story/' + encodeURIComponent(current.id);
-    var text = '《' + current.title + '》· 每日一寓 —— 3 分钟读懂一个 AI 概念';
+    var text = '《' + current.title + '》— 一则 OneFable｜每天一则故事，读懂一个 AI 概念。';
     if (navigator.share) {
-      navigator.share({ title: current.title + ' · 每日一寓', text: text, url: url }).catch(function () {});
+      navigator.share({ title: current.title + ' — 一则 OneFable', text: text, url: url }).catch(function () {});
     } else copyText(text + '\n' + url, function (ok) { toast(ok ? '链接已复制，快去分享吧' : '请复制地址栏链接分享'); });
   }
 
@@ -447,7 +447,7 @@
       renderDrawer();
     })
     .catch(function (err) {
-      $('#loading').outerHTML = '<div class="error"><h2>今天的寓言走丢了</h2><p>' + esc(err.message) +
+      $('#loading').outerHTML = '<div class="error"><h2>今天这一则走丢了</h2><p>' + esc(err.message) +
         '</p><p style="font-size:13px">若为本地预览，请用本地服务器打开（如 <code>python3 -m http.server</code>），并检查 stories.json 格式（逗号、引号）。</p></div>';
       console.error(err);
     });
