@@ -14,8 +14,9 @@
 
 ```json
 {
-  "id": "004",
+  "id": "007",
   "date": "2026-12-18",
+  "track": "llm-core",
   "title": "故事标题",
   "readTime": "2 min",
   "coverTheme": "minimal-geometric-jade",
@@ -36,8 +37,9 @@
 
 | 字段 | 说明 |
 | --- | --- |
-| `id` | 期号，建议三位数字递增：`004`、`005`… |
+| `id` | 期号，建议三位数字递增：`007`、`008`… |
 | `date` | `YYYY-MM-DD`。**晚于今天的日期不会显示**，可以提前写好、到日子自动“定时发布” |
+| `track` | 所属知识库，内置 `llm-core`（大模型核心原理）、`ai-pm`（AI 产品与落地）、`agent-workflow`（Agent 与智能体），也可填任意新专题名自动归类 |
 | `coverTheme` | 封面配色，包含以下任一关键词即可：`amber` 琥珀 / `vermilion` 朱砂 / `ink` 水墨 / `jade` 青玉 / `indigo` 靛蓝 / `rose` 胭脂。封面几何图形由期号自动生成 |
 | `coverImage` | 可选。填图片地址（如 `images/004.jpg`）则用图片替代生成封面 |
 | `conceptName` | 括号里的英文会自动排成副标题 |
