@@ -6,6 +6,7 @@
     "title": "老裁缝的碎布头",
     "readTime": "2 min",
     "coverTheme": "minimal-geometric-amber",
+    "coverImage": "assets/covers/001.jpg",
     "storyParagraphs": [
       "村里有个老裁缝，做西装的手艺全城第一。可找他做一件衣服要等三个月，价钱也贵得吓人，镇上的人只能远远看着。",
       "学徒阿明手笨，也没时间像师父那样把几十年的布料、身形、剪裁全背下来。他没办法，只好每天蹲在铺子门口，观察师父丢出来的碎布头和草稿线。",
@@ -29,6 +30,7 @@
     "title": "考场里的那本书",
     "readTime": "3 min",
     "coverTheme": "minimal-geometric-vermilion",
+    "coverImage": "assets/covers/002.jpg",
     "storyParagraphs": [
       "书院里有位才子，读书万卷，过目不忘。可他有个怪毛病：被问到不知道的事，从不说“不知道”，而是一本正经地编一个听起来很像的答案。",
       "那年科举改了规矩：考题全是本朝新近发生的事——上个月的河工、昨天的盐价。才子读的书都是三年前的，答卷写得文采飞扬，却错得离谱。",
@@ -53,6 +55,7 @@
     "title": "宴席上的耳朵",
     "readTime": "2 min",
     "coverTheme": "minimal-geometric-ink",
+    "coverImage": "assets/covers/003.jpg",
     "storyParagraphs": [
       "城里最热闹的酒楼，一晚上有几百桌客人同时说话。新来的跑堂小六站在大堂中央，只觉得满耳都是嗡嗡声，一句也听不清。",
       "老掌柜却能一边拨算盘，一边准确接住每一句要紧话。小六忍不住请教。掌柜笑道：“你想把每句话都听全，自然什么都听不见。”",
@@ -76,6 +79,7 @@
     "title": "门童的评分本",
     "readTime": "2 min",
     "coverTheme": "minimal-geometric-rose",
+    "coverImage": "assets/covers/004.jpg",
     "storyParagraphs": [
       "大饭店新招了个门童，礼仪书背得滚瓜烂熟，可客人总觉得别扭。下雨天他背诵气象科普，客人急着赶飞机他却娓娓道来酒店百年历史。",
       "大堂经理没让他重背礼仪书，而是每天安排他在门口接待两回，请老顾客在两段接待里选出“更舒服的那一次”，记进一本薄薄的评分本里。",
@@ -99,6 +103,7 @@
     "title": "带着工具箱的厨师",
     "readTime": "3 min",
     "coverTheme": "minimal-geometric-jade",
+    "coverImage": "assets/covers/005.jpg",
     "storyParagraphs": [
       "城南有位名厨，脑子里装着三千道菜谱，问起火候配料头头是道。可如果把他关在一间空屋子里，他连一碗番茄炒蛋也端不出来。",
       "后来东家在桌上放了一本目录，写明每件外援怎么呼唤：敲一下铜铃有人报今日菜价，写张标准字条递出门缝，伙计就按条子去秤盐、订货、看灶火。",
@@ -122,6 +127,7 @@
     "title": "两位棋手的草稿纸",
     "readTime": "2 min",
     "coverTheme": "minimal-geometric-indigo",
+    "coverImage": "assets/covers/006.jpg",
     "storyParagraphs": [
       "棋馆里摆了一局极难的残局。甲棋手盯着棋盘三秒，脱口报出一个落点——听起来气势十足，走下去却三步就输了。",
       "乙棋手不算比甲聪明，但他向馆主讨了一张草稿纸，把每一步推演写了下来：“若我走车，他必跳马；若他跳马，我中路空虚，所以得先补士。”",

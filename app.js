@@ -8,6 +8,7 @@
   var DATA_URL = 'data/stories.json';
   var KEY = 'fables.state.v1';
   var THEME_KEY = 'fables.theme';
+  var FONT_KEY = 'fables.font';
   var SITE_URL = 'https://jingjingtu.github.io/ai-fables/';
 
   var TRACK_META = {
@@ -108,7 +109,14 @@
     badge.textContent = state.favs.length;
   }
 
-  /* ---------------- Theme ---------------- */
+  /* ---------------- Theme & Font ---------------- */
+  function setFontSize(size, persist) {
+    document.documentElement.setAttribute('data-font', size || 'md');
+    if (persist) try { localStorage.setItem(FONT_KEY, size); } catch (e) {}
+    $$('.font-ctrl button').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-size') === (size || 'md')); });
+  }
+  try { setFontSize(localStorage.getItem(FONT_KEY) || 'md', false); } catch (e) {}
+
   function setTheme(t, persist) {
     document.documentElement.setAttribute('data-theme', t);
     $$('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', t === 'dark' ? '#121212' : '#F9F7F2'); });
@@ -219,21 +227,30 @@
         '<td class="map__desc">' + esc(m.desc) + '</td></tr>';
     }).join('');
 
+    var fontCur = document.documentElement.getAttribute('data-font') || 'md';
+    var coverHTML = s.coverImage
+      ? '<div class="cover" id="storyCover"><img class="cover__img" src="' + esc(s.coverImage) + '" alt="' + esc(s.title) + ' 插画" onload="this.classList.add(\'is-loaded\')" />' +
+        '<span class="cover__no">' + esc(s.id) + '</span><span class="cover__tag">OneFable</span></div>'
+      : coverSVG(s);
+
     var html =
-      '<header class="story__head">' + (s.coverImage
-        ? '<div class="cover"><img src="' + esc(s.coverImage) + '" alt="" style="width:100%;height:100%;object-fit:cover"></div>'
-        : coverSVG(s)) + '</header>' +
+      '<header class="story__head">' + coverHTML + '</header>' +
 
       '<div class="story__intro">' +
         '<p class="kicker"><span class="kicker__cat">第 ' + esc(s.id) + ' 则</span><span class="kicker__sep"></span><span>' + fmtDate(s.date) + '</span>' +
         '<a class="kicker__track" href="#/library/' + encodeURIComponent(tk.id) + '">' + esc(tk.name) + '</a></p>' +
         '<h1 class="story__title">' + esc(s.title) + '</h1>' +
-        '<p class="story__meta"><span>' + ICON.clock + '约 ' + readMinutes(s) + ' 分钟</span>' +
+        '<div class="story__meta"><span>' + ICON.clock + '约 ' + readMinutes(s) + ' 分钟</span>' +
         '<span>' + ICON.para + (s.storyParagraphs || []).length + ' 段</span>' +
-        (read ? '<span class="read-flag">' + ICON.check + '已学</span>' : '') + '</p>' +
+        (read ? '<span class="read-flag">' + ICON.check + '已学</span>' : '') +
+        '<div class="font-ctrl" role="group" aria-label="字号调节">' +
+          [['sm', '小'], ['md', '标'], ['lg', '大']].map(function (f) {
+            return '<button type="button" data-size="' + f[0] + '" class="' + (fontCur === f[0] ? 'is-active' : '') + '">' + f[1] + '</button>';
+          }).join('') +
+        '</div></div>' +
       '</div>' +
 
-      '<section class="story__body" aria-label="寓言正文">' + paras + '</section>' +
+      '<section class="story__body" id="storyBody" aria-label="寓言正文">' + paras + '</section>' +
       '<div class="ornament" aria-hidden="true"><span>寓·意</span></div>' +
 
       '<section class="reveal' + (revealed ? ' is-open no-anim' : '') + '" id="reveal" aria-label="今日 AI 概念">' +
@@ -247,8 +264,10 @@
         '<div class="reveal__panel"><div class="concept" id="concept">' +
           '<div class="concept__head"><p class="section-label">今日概念 <em>Concept</em></p>' +
             '<h2 class="concept__name">' + esc(c.zh) + (c.en ? '<span class="concept__en">' + esc(c.en) + '</span>' : '') + '</h2>' +
+            '<span class="concept__brush" aria-hidden="true"></span>' +
             '<p class="concept__summary">' + esc(s.conceptSummary) + '</p></div>' +
           (rows ? '<div class="concept__block"><p class="section-label">隐喻映射 <em>Mapping</em></p>' +
+            '<p class="map__tip">点击任意一行，回溯高亮故事里对应的原文</p>' +
             '<table class="map"><thead><tr><th>故事里</th><th></th><th>技术里</th><th>一句话解释</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
           (s.pmInterviewScript ? '<div class="concept__block"><p class="section-label">PM 实战话术 <em>Interview</em></p>' +
             '<div class="script"><p class="script__text" id="scriptText">' + esc(s.pmInterviewScript) + '</p>' +
@@ -288,17 +307,109 @@
     updateProgress();
   }
 
+  function launchConfetti(anchor) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var rect = anchor.getBoundingClientRect();
+    var ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+    var layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    var colors = ['#C04838', '#C9952F', '#3F7A64', '#33427A', '#1A1A1A'];
+    for (var i = 0; i < 26; i++) {
+      var piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      var angle = (Math.PI * 2 * i / 26) + (Math.random() - 0.5) * 0.3;
+      var dist = 70 + Math.random() * 140;
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 40 + Math.random() * 90;
+      var w = 5 + Math.random() * 5;
+      var h = Math.random() > 0.45 ? w : w * 1.9;
+      piece.style.cssText = 'left:' + ox + 'px;top:' + oy + 'px;width:' + w + 'px;height:' + h + 'px;background:' + colors[i % colors.length] + ';border-radius:' + (Math.random() > 0.5 ? '50%' : '2px');
+      piece.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      piece.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      piece.style.setProperty('--rot', ((Math.random() - 0.5) * 520).toFixed(0) + 'deg');
+      piece.style.setProperty('--dur', (0.85 + Math.random() * 0.45).toFixed(2) + 's');
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 1500);
+  }
+
+  function bindCoverParallax() {
+    var cover = $('#storyCover');
+    if (!cover || (window.matchMedia && !matchMedia('(hover: hover)').matches)) return;
+    var img = $('.cover__img', cover);
+    if (img && img.complete) img.classList.add('is-loaded');
+    cover.addEventListener('mousemove', function (e) {
+      var r = cover.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      var rx = (0.5 - py) * 4.5;
+      var ry = (px - 0.5) * 4.5;
+      cover.classList.add('is-tilting');
+      cover.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      cover.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      cover.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    });
+    cover.addEventListener('mouseleave', function () {
+      cover.classList.remove('is-tilting');
+      cover.style.transform = '';
+    });
+  }
+
+  function highlightStoryForMetaphor(phrase) {
+    var paras = $$('#storyBody p');
+    if (!paras.length) return;
+    var clean = String(phrase || '').replace(/[“”"'《》（）()·\s]/g, '');
+    var bestIdx = 0, bestScore = -1;
+    paras.forEach(function (p, idx) {
+      var txt = p.textContent || '', score = 0;
+      if (clean && txt.indexOf(clean) > -1) score += 20;
+      for (var i = 0; i < clean.length - 1; i++) {
+        var bi = clean.slice(i, i + 2);
+        if (txt.indexOf(bi) > -1) score += 3;
+      }
+      for (var j = 0; j < clean.length; j++) {
+        if (txt.indexOf(clean[j]) > -1) score += 1;
+      }
+      if (score > bestScore) { bestScore = score; bestIdx = idx; }
+    });
+    var target = paras[bestIdx];
+    paras.forEach(function (p) { p.classList.remove('is-flash'); });
+    void target.offsetWidth;
+    target.classList.add('is-flash');
+    var top = target.getBoundingClientRect().top + window.pageYOffset - 110;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    toast('已定位到故事对应段落');
+    setTimeout(function () { target.classList.remove('is-flash'); }, 2200);
+  }
+
   function bindStory() {
+    bindCoverParallax();
+    $$('.font-ctrl button').forEach(function (b) {
+      b.addEventListener('click', function () { setFontSize(this.getAttribute('data-size'), true); });
+    });
+
     $('#revealBtn').addEventListener('click', function () {
+      launchConfetti(this);
       var r = $('#reveal');
       r.classList.remove('no-anim'); r.classList.add('is-open');
       this.setAttribute('aria-expanded', 'true');
       add('revealed', current.id); add('read', current.id);
       refreshEngage(); renderDrawer();
+      if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
       setTimeout(function () {
         var top = r.getBoundingClientRect().top + window.pageYOffset - 80;
         window.scrollTo({ top: top, behavior: 'smooth' });
-      }, 60);
+      }, 90);
+    });
+
+    $$('.map tbody tr').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        $$('.map tbody tr').forEach(function (x) { x.classList.remove('is-active'); });
+        tr.classList.add('is-active');
+        var storyEl = $('.map__story', tr);
+        if (storyEl) highlightStoryForMetaphor(storyEl.textContent);
+      });
     });
 
     var copyBtn = $('#copyBtn');
@@ -354,6 +465,7 @@
     refreshEngage(); renderDrawer();
     var btn = $('#checkinBtn');
     btn.classList.add('is-stamping');
+    $$('.streak b').forEach(function (n) { n.classList.remove('is-pop'); void n.offsetWidth; n.classList.add('is-pop'); });
     var burst = document.createElement('span'); burst.className = 'burst';
     for (var i = 0; i < 12; i++) { var d = document.createElement('i'); d.style.setProperty('--a', (i * 30) + 'deg'); d.style.animationDelay = '.18s'; burst.appendChild(d); }
     btn.appendChild(burst);
@@ -387,13 +499,19 @@
     return list.length ? list.map(function (s) {
       var lit = has('read', s.id), rev = has('revealed', s.id), fav = has('favs', s.id);
       var tk = trackInfo(s.track), p = paletteFor(s), c = splitConcept(s.conceptName);
+      var media = s.coverImage
+        ? '<div class="card__media"><img src="' + esc(s.coverImage) + '" alt="' + esc(s.title) + '" loading="lazy" />' +
+          '<span class="card__media-no">' + esc(s.id) + '</span>' + (lit ? '<span class="card__lit-tag">已点亮</span>' : '') + '</div>'
+        : '<div class="card__media" style="background:' + p.bg + '"><span class="card__media-no">' + esc(s.id) + '</span>' + (lit ? '<span class="card__lit-tag">已点亮</span>' : '') + '</div>';
       return '<a class="card' + (lit ? ' is-lit' : '') + '" href="#/story/' + encodeURIComponent(s.id) + '">' +
-        '<div class="card__top"><span class="card__no">' + esc(s.id) + '</span>' +
-          '<span class="card__swatch"><i class="card__dot" style="--sw:' + p.a + '"></i>' + esc(tk.name) + '</span></div>' +
-        '<h2 class="card__title">' + esc(s.title) + '</h2>' +
-        '<p class="card__concept">' + (rev ? esc(c.zh) + (c.en ? ' · ' + esc(c.en) : '') : '概念待揭晓 · 点击阅读故事') + '</p>' +
-        '<div class="card__foot"><span>' + esc((s.date || '').replace(/-/g, '.')) + ' · ' + readMinutes(s) + ' min</span>' +
-          '<span class="card__badge' + (lit ? ' is-lit' : '') + '">' + (fav ? '★ ' : '') + (lit ? '已点亮' : '未读') + '</span></div></a>';
+        media +
+        '<div class="card__body">' +
+          '<div class="card__top"><span class="card__swatch"><i class="card__dot" style="--sw:' + p.a + '"></i>' + esc(tk.name) + '</span>' +
+            '<span class="card__badge' + (lit ? ' is-lit' : '') + '">' + (fav ? '★ ' : '') + (lit ? '已学' : '未读') + '</span></div>' +
+          '<h2 class="card__title">' + esc(s.title) + '</h2>' +
+          '<p class="card__concept">' + (rev ? esc(c.zh) + (c.en ? ' · ' + esc(c.en) : '') : '概念待揭晓 · 点击阅读故事') + '</p>' +
+          '<div class="card__foot"><span>' + esc((s.date || '').replace(/-/g, '.')) + ' · 约 ' + readMinutes(s) + ' 分钟</span><span>阅读 →</span></div>' +
+        '</div></a>';
     }).join('') : '<p class="cards__empty">这个筛选条件下还没有故事，换个知识库或关键词看看吧。</p>';
   }
 
@@ -494,7 +612,7 @@
     return lines;
   }
 
-  function buildPosterDataURL(s) {
+  function buildPosterDataURL(s, coverImg) {
     var W = 750, H = 1120;
     var canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
@@ -536,96 +654,102 @@
     ctx.fillText('NO.' + s.id + '  ·  ' + (s.date || '').replace(/-/g, '.'), W - 64, 90);
     ctx.textAlign = 'left';
 
-    // 杂志视觉区块（呼应封面配色）
-    var bx = 64, by = 128, bw = W - 128, bh = 220;
+    // 杂志视觉区块（优先使用专属艺术插画，无图则降级几何封面）
+    var bx = 64, by = 126, bw = W - 128, bh = 290;
     ctx.save();
     ctx.beginPath();
     ctx.rect(bx, by, bw, bh);
     ctx.clip();
-    ctx.fillStyle = p.bg;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = p.a;
-    ctx.beginPath(); ctx.arc(bx + bw - 140, by + 104, 86, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = p.b;
-    ctx.beginPath(); ctx.arc(bx + bw - 224, by + 150, 30, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(26,26,26,0.35)';
-    ctx.lineWidth = 1.4;
-    for (var w = 0; w < 3; w++) {
-      ctx.beginPath();
-      ctx.moveTo(bx, by + 174 + w * 18);
-      ctx.quadraticCurveTo(bx + 200, by + 132 + w * 16, bx + 400, by + 182 + w * 14);
-      ctx.quadraticCurveTo(bx + 540, by + 208 + w * 12, bx + bw, by + 166 + w * 14);
-      ctx.stroke();
+    if (coverImg) {
+      var ir = coverImg.width / coverImg.height, br = bw / bh;
+      var dw = bw, dh = bh, dx = bx, dy = by;
+      if (ir > br) { dw = bh * ir; dx = bx - (dw - bw) / 2; }
+      else { dh = bw / ir; dy = by - (dh - bh) / 2; }
+      ctx.drawImage(coverImg, dx, dy, dw, dh);
+      ctx.fillStyle = 'rgba(249,247,242,0.78)';
+      ctx.fillRect(bx + 18, by + bh - 56, 74, 38);
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 28px ' + serif;
+      ctx.fillText(s.id, bx + 32, by + bh - 28);
+    } else {
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = p.a;
+      ctx.beginPath(); ctx.arc(bx + bw - 140, by + 130, 96, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.b;
+      ctx.beginPath(); ctx.arc(bx + bw - 234, by + 186, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(26,26,26,0.82)';
+      ctx.font = '600 54px ' + serif;
+      ctx.fillText(s.id, bx + 26, by + bh - 26);
     }
-    ctx.fillStyle = 'rgba(26,26,26,0.82)';
-    ctx.font = '600 54px ' + serif;
-    ctx.fillText(s.id, bx + 26, by + bh - 26);
     ctx.restore();
+    ctx.strokeStyle = 'rgba(26,26,26,0.1)';
+    ctx.strokeRect(bx, by, bw, bh);
 
     // 知识库标签 + 故事标题
     ctx.fillStyle = '#C04838';
-    ctx.font = '600 16px ' + sans;
-    ctx.fillText(tk.name + '  ·  FABLE', 64, 404);
+    ctx.font = '600 15px ' + sans;
+    ctx.fillText(tk.name + '  ·  FABLE', 64, 464);
 
     ctx.fillStyle = '#1A1A1A';
-    ctx.font = '600 46px ' + serif;
+    ctx.font = '600 42px ' + serif;
     var titleLines = wrapLines(ctx, s.title, W - 128, 2);
-    var ty = 466;
-    titleLines.forEach(function (line) { ctx.fillText(line, 64, ty); ty += 58; });
+    var ty = 520;
+    titleLines.forEach(function (line) { ctx.fillText(line, 64, ty); ty += 54; });
 
     // 精选故事引文
     var excerpt = (s.storyParagraphs && s.storyParagraphs[0]) || '';
     ctx.fillStyle = '#3A3A3A';
-    ctx.font = '24px ' + serif;
-    var exLines = wrapLines(ctx, excerpt, W - 128, 4);
-    var ey = ty + 20;
-    exLines.forEach(function (line) { ctx.fillText(line, 64, ey); ey += 40; });
+    ctx.font = '22px ' + serif;
+    var exLines = wrapLines(ctx, excerpt, W - 128, 3);
+    var ey = ty + 14;
+    exLines.forEach(function (line) { ctx.fillText(line, 64, ey); ey += 36; });
 
     // 分隔线
-    var cardY = Math.max(ey + 36, 700);
+    var cardY = Math.max(ey + 28, 728);
     ctx.strokeStyle = 'rgba(26,26,26,0.12)';
-    ctx.beginPath(); ctx.moveTo(64, cardY - 24); ctx.lineTo(W - 64, cardY - 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(64, cardY - 20); ctx.lineTo(W - 64, cardY - 20); ctx.stroke();
 
-    // 概念卡片区（已揭晓 → 亮出概念；未揭晓 → 保留悬念）
+    // 概念卡片区
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(64, cardY, W - 128, 206);
+    ctx.fillRect(64, cardY, W - 128, 198);
     ctx.strokeStyle = 'rgba(26,26,26,0.12)';
-    ctx.strokeRect(64, cardY, W - 128, 206);
+    ctx.strokeRect(64, cardY, W - 128, 198);
     ctx.fillStyle = '#C04838';
-    ctx.fillRect(64, cardY, 5, 206);
+    ctx.fillRect(64, cardY, 5, 198);
 
     if (revealed) {
       ctx.fillStyle = '#C04838';
-      ctx.font = '600 15px ' + sans;
-      ctx.fillText('今日读懂 · TODAY\'S CONCEPT', 92, cardY + 42);
-      ctx.fillStyle = '#1A1A1A';
-      ctx.font = '600 32px ' + serif;
-      ctx.fillText(wrapLines(ctx, c.zh, W - 200, 1)[0], 92, cardY + 88);
-      ctx.fillStyle = '#555555';
-      ctx.font = '19px ' + sans;
-      var sumLines = wrapLines(ctx, s.conceptSummary || '', W - 200, 3);
-      var sy = cardY + 128;
-      sumLines.forEach(function (line) { ctx.fillText(line, 92, sy); sy += 28; });
-    } else {
-      ctx.fillStyle = '#C04838';
-      ctx.font = '600 15px ' + sans;
-      ctx.fillText('故事背后 · GUESS THE CONCEPT', 92, cardY + 52);
+      ctx.font = '600 14px ' + sans;
+      ctx.fillText('今日读懂 · TODAY\'S CONCEPT', 92, cardY + 38);
       ctx.fillStyle = '#1A1A1A';
       ctx.font = '600 30px ' + serif;
-      ctx.fillText('这则故事藏着一个 AI 核心概念', 92, cardY + 106);
+      ctx.fillText(wrapLines(ctx, c.zh, W - 200, 1)[0], 92, cardY + 82);
+      ctx.fillStyle = '#555555';
+      ctx.font = '18.5px ' + sans;
+      var sumLines = wrapLines(ctx, s.conceptSummary || '', W - 200, 3);
+      var sy = cardY + 120;
+      sumLines.forEach(function (line) { ctx.fillText(line, 92, sy); sy += 27; });
+    } else {
+      ctx.fillStyle = '#C04838';
+      ctx.font = '600 14px ' + sans;
+      ctx.fillText('故事背后 · GUESS THE CONCEPT', 92, cardY + 48);
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 28px ' + serif;
+      ctx.fillText('这则故事藏着一个 AI 核心概念', 92, cardY + 100);
       ctx.fillStyle = '#666666';
-      ctx.font = '19px ' + sans;
-      ctx.fillText('打开 OneFable 读完故事，点击揭晓答案与 PM 面试话术。', 92, cardY + 150);
+      ctx.font = '18.5px ' + sans;
+      ctx.fillText('打开 OneFable 读完故事，点击揭晓答案与 PM 面试话术。', 92, cardY + 144);
     }
 
     // 底部栏：品牌 Slogan + 网址 + 打卡印章
-    var fy = H - 118;
+    var fy = H - 110;
     ctx.fillStyle = '#1A1A1A';
     ctx.font = '600 20px ' + serif;
     ctx.fillText('每天一则故事，读懂一个 AI 概念。', 64, fy);
     ctx.fillStyle = '#666666';
     ctx.font = '15px ' + sans;
-    ctx.fillText('jingjingtu.github.io/ai-fables', 64, fy + 34);
+    ctx.fillText('jingjingtu.github.io/ai-fables', 64, fy + 32);
 
     if (st > 0) {
       ctx.save();
@@ -649,12 +773,20 @@
   }
 
   function openPoster(s) {
-    lastPosterUrl = buildPosterDataURL(s);
-    $('#posterImg').src = lastPosterUrl;
     var m = $('#posterModal');
     m.hidden = false;
     m.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-locked');
+    var show = function (img) {
+      lastPosterUrl = buildPosterDataURL(s, img);
+      $('#posterImg').src = lastPosterUrl;
+    };
+    if (s.coverImage) {
+      var im = new Image();
+      im.onload = function () { show(im); };
+      im.onerror = function () { show(null); };
+      im.src = s.coverImage;
+    } else show(null);
   }
   function closePoster() {
     var m = $('#posterModal');
