@@ -6,7 +6,32 @@
 - 纯静态：`index.html` + `style.css` + `app.js` + `data/stories.json`，零服务器、零运维
 - 打卡、已读、收藏、日夜主题全部存在浏览器 localStorage，无需登录
 
-## ✍️ 每天怎么更新（约 1 分钟）
+## 🤖 每日全自动更新工作流（已接入本机 Codex）
+
+本机已配好每日自动生成与发布流水线（`scripts/daily-publish.mjs` + macOS `launchd` 定时任务 `com.onefable.daily-publish`）：
+
+- **自动运行时间**：每天早上 **08:00**（若电脑休眠，唤醒后会自动补跑；若当天已有内容会自动跳过，不会重复发）。
+- **执行链路**：读取已有 `stories.json` 去重 → 均衡轮转 3 大知识库 → 调用本机 `codex exec` 按严格 JSON Schema 创作新寓言 → 校验写入 → 自动 `git commit & push` → GitHub Pages 约 1 分钟自动上线。
+- **查看运行日志**：`tail -n 50 ~/Library/Logs/onefable-daily.log`
+
+常用手动命令：
+
+```bash
+# 立即为今天生成 1 篇并推送（当天已有会自动跳过）
+node scripts/daily-publish.mjs
+
+# 一次性批量囤未来 7 篇（自动排好未来 7 天日期，每天到点自动解锁）
+node scripts/daily-publish.mjs --days 7
+
+# 只生成到本地预览，暂不推送
+node scripts/daily-publish.mjs --no-push --force
+
+# 暂停 / 重新开启每天 08:00 自动任务
+launchctl bootout gui/$(id -u)/com.onefable.daily-publish
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.onefable.daily-publish.plist
+```
+
+## ✍️ 手动编辑更新（约 1 分钟）
 
 1. 打开 GitHub 仓库里的 [`data/stories.json`](data/stories.json)，点右上角 ✏️（Edit this file）
 2. 在最后一个 `}` 后面加一个英文逗号 `,`，然后粘贴下面的模板并改内容

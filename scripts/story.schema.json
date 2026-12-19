@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "readTime",
+    "coverTheme",
+    "storyParagraphs",
+    "conceptName",
+    "conceptSummary",
+    "metaphors",
+    "pmInterviewScript"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "4-10字的中国古典或现代生活寓言标题，克制有画面感，不剧透AI概念"
+    },
+    "readTime": {
+      "type": "string",
+      "description": "预计阅读时长，如 '2 min' 或 '3 min'"
+    },
+    "coverTheme": {
+      "type": "string",
+      "enum": [
+        "minimal-geometric-amber",
+        "minimal-geometric-vermilion",
+        "minimal-geometric-ink",
+        "minimal-geometric-jade",
+        "minimal-geometric-indigo",
+        "minimal-geometric-rose"
+      ]
+    },
+    "storyParagraphs": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string"
+      },
+      "description": "恰好4段中文寓言正文，每段60-110字，通俗有余味，绝对不出现任何AI技术名词"
+    },
+    "conceptName": {
+      "type": "string",
+      "description": "AI概念名，格式为 '中文名 (English Name)'"
+    },
+    "conceptSummary": {
+      "type": "string",
+      "description": "一句话通俗定义，40-80字"
+    },
+    "metaphors": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["storyElement", "techTerm", "desc"],
+        "properties": {
+          "storyElement": { "type": "string" },
+          "techTerm": { "type": "string" },
+          "desc": { "type": "string" }
+        }
+      }
+    },
+    "pmInterviewScript": {
+      "type": "string",
+      "description": "AI产品经理面试/业务落地可直接引用的第一人称实战话术，90-150字，包含取舍思考与量化结果"
+    }
+  }
+}

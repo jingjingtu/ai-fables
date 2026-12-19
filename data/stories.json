@@ -16,10 +16,26 @@
     "conceptName": "知识蒸馏 (Knowledge Distillation)",
     "conceptSummary": "用极小的学生模型，去学习超大教师模型的输出概率与“暗知识”，在尽量保留效果的同时，实现降本增效与端侧部署。",
     "metaphors": [
-      { "storyElement": "老裁缝", "techTerm": "教师模型 (Teacher Model)", "desc": "能力强，但推理慢、成本高" },
-      { "storyElement": "阿明", "techTerm": "学生模型 (Student Model)", "desc": "体积小、响应快、成本低" },
-      { "storyElement": "碎布头与草稿线", "techTerm": "软标签 (Soft Labels)", "desc": "包含概率分布的暗知识，比“对/错”信息量更大" },
-      { "storyElement": "街角小铺", "techTerm": "端侧 / 低成本部署", "desc": "九成效果、十分之一成本，让能力普惠" }
+      {
+        "storyElement": "老裁缝",
+        "techTerm": "教师模型 (Teacher Model)",
+        "desc": "能力强，但推理慢、成本高"
+      },
+      {
+        "storyElement": "阿明",
+        "techTerm": "学生模型 (Student Model)",
+        "desc": "体积小、响应快、成本低"
+      },
+      {
+        "storyElement": "碎布头与草稿线",
+        "techTerm": "软标签 (Soft Labels)",
+        "desc": "包含概率分布的暗知识，比“对/错”信息量更大"
+      },
+      {
+        "storyElement": "街角小铺",
+        "techTerm": "端侧 / 低成本部署",
+        "desc": "九成效果、十分之一成本，让能力普惠"
+      }
     ],
     "pmInterviewScript": "在业务落地中，我们先用旗舰大模型验证闭环，再通过知识蒸馏把高频意图迁移到轻量级小模型，配合分级路由——简单请求走小模型、复杂请求回落大模型，使整体推理成本下降约 80%，首字延迟压到毫秒级，同时用线上 A/B 监控效果损失控制在 3% 以内。"
   },
@@ -40,11 +56,31 @@
     "conceptName": "检索增强生成 (RAG, Retrieval-Augmented Generation)",
     "conceptSummary": "在大模型回答之前，先从外部知识库检索出最相关的资料，拼进提示词里，让模型“开卷作答”——解决知识过时与幻觉问题，并且答案可溯源。",
     "metaphors": [
-      { "storyElement": "才子", "techTerm": "大语言模型 (LLM)", "desc": "语言能力强，但知识停留在训练截止日" },
-      { "storyElement": "一本正经地编答案", "techTerm": "幻觉 (Hallucination)", "desc": "缺乏依据时生成看似合理的错误内容" },
-      { "storyElement": "藏书阁", "techTerm": "向量数据库 / 知识库", "desc": "存放企业文档、最新资讯等外部知识" },
-      { "storyElement": "书童按关键词找三页", "techTerm": "检索 (Retrieval, Top-K)", "desc": "语义召回最相关的若干文本片段" },
-      { "storyElement": "夹在考卷旁的邸报", "techTerm": "上下文增强 (Context Augmentation)", "desc": "把检索结果注入 Prompt，生成有据可依的答案" }
+      {
+        "storyElement": "才子",
+        "techTerm": "大语言模型 (LLM)",
+        "desc": "语言能力强，但知识停留在训练截止日"
+      },
+      {
+        "storyElement": "一本正经地编答案",
+        "techTerm": "幻觉 (Hallucination)",
+        "desc": "缺乏依据时生成看似合理的错误内容"
+      },
+      {
+        "storyElement": "藏书阁",
+        "techTerm": "向量数据库 / 知识库",
+        "desc": "存放企业文档、最新资讯等外部知识"
+      },
+      {
+        "storyElement": "书童按关键词找三页",
+        "techTerm": "检索 (Retrieval, Top-K)",
+        "desc": "语义召回最相关的若干文本片段"
+      },
+      {
+        "storyElement": "夹在考卷旁的邸报",
+        "techTerm": "上下文增强 (Context Augmentation)",
+        "desc": "把检索结果注入 Prompt，生成有据可依的答案"
+      }
     ],
     "pmInterviewScript": "我们做企业知识库问答时没有选择微调，而是用 RAG：因为业务文档每天都在变，微调成本高、更新慢。落地上我重点抓了三件事——文档切片与召回率（混合检索 + 重排序）、答案引用溯源以降低幻觉投诉、以及“检索不到就坦诚说不知道”的兜底策略。上线后问答准确率从 62% 提升到 89%，人工客服转接率下降 40%。"
   },
@@ -65,10 +101,26 @@
     "conceptName": "注意力机制 (Attention Mechanism)",
     "conceptSummary": "让模型在处理每个词时，动态计算它与上下文中所有其他词的相关度，并按权重聚焦最重要的信息——它是 Transformer 与所有现代大模型的核心。",
     "metaphors": [
-      { "storyElement": "满堂的说话声", "techTerm": "输入序列 (Tokens)", "desc": "一段上下文中的所有词元" },
-      { "storyElement": "“哪几句跟它有关”", "techTerm": "Query 与 Key 的匹配", "desc": "用当前词的查询向量去比对每个词的键向量" },
-      { "storyElement": "耳朵多分给东桌", "techTerm": "注意力权重 (Softmax)", "desc": "相关度归一化后，决定每个词贡献多少信息" },
-      { "storyElement": "同时留意好几桌", "techTerm": "多头注意力 (Multi-Head)", "desc": "从语法、指代、语义等多个角度并行关注" }
+      {
+        "storyElement": "满堂的说话声",
+        "techTerm": "输入序列 (Tokens)",
+        "desc": "一段上下文中的所有词元"
+      },
+      {
+        "storyElement": "“哪几句跟它有关”",
+        "techTerm": "Query 与 Key 的匹配",
+        "desc": "用当前词的查询向量去比对每个词的键向量"
+      },
+      {
+        "storyElement": "耳朵多分给东桌",
+        "techTerm": "注意力权重 (Softmax)",
+        "desc": "相关度归一化后，决定每个词贡献多少信息"
+      },
+      {
+        "storyElement": "同时留意好几桌",
+        "techTerm": "多头注意力 (Multi-Head)",
+        "desc": "从语法、指代、语义等多个角度并行关注"
+      }
     ],
     "pmInterviewScript": "我会用“注意力是有成本的”来理解产品约束：注意力计算量随上下文长度近似平方增长，所以长上下文直接意味着更高的延迟和费用。做长文档产品时，我不会把全文一股脑塞给模型，而是先做摘要和检索，把真正相关的内容放进窗口，并把关键指令放在开头或结尾，避开“中间遗忘”问题——在效果不降的前提下，单次调用成本降低了一半以上。"
   },
@@ -89,10 +141,26 @@
     "conceptName": "人类反馈强化学习 (RLHF)",
     "conceptSummary": "通过收集人类对不同回答的偏好排序，训练出代表人类审美的奖励模型，再引导大模型反复优化，让输出从“会说话”变成“有用、安全、合人心意”。",
     "metaphors": [
-      { "storyElement": "背熟礼仪书的门童", "techTerm": "预训练 + SFT 模型", "desc": "掌握了大量知识和基本对话格式，但未必贴合偏好" },
-      { "storyElement": "客人选更舒服的一次", "techTerm": "人类偏好数据 (Pairwise Comparison)", "desc": "比起打绝对分，人类更擅长两两比较孰优孰劣" },
-      { "storyElement": "拿着评分本的副手", "techTerm": "奖励模型 (Reward Model)", "desc": "学会人类的评价标准，替人给海量回答自动打分" },
-      { "storyElement": "别忘了基本规矩", "techTerm": "KL 散度约束", "desc": "防止模型为了刷高分而跑偏、说胡话（Reward Hacking）" }
+      {
+        "storyElement": "背熟礼仪书的门童",
+        "techTerm": "预训练 + SFT 模型",
+        "desc": "掌握了大量知识和基本对话格式，但未必贴合偏好"
+      },
+      {
+        "storyElement": "客人选更舒服的一次",
+        "techTerm": "人类偏好数据 (Pairwise Comparison)",
+        "desc": "比起打绝对分，人类更擅长两两比较孰优孰劣"
+      },
+      {
+        "storyElement": "拿着评分本的副手",
+        "techTerm": "奖励模型 (Reward Model)",
+        "desc": "学会人类的评价标准，替人给海量回答自动打分"
+      },
+      {
+        "storyElement": "别忘了基本规矩",
+        "techTerm": "KL 散度约束",
+        "desc": "防止模型为了刷高分而跑偏、说胡话（Reward Hacking）"
+      }
     ],
     "pmInterviewScript": "在 AI 产品迭代中，RLHF 的思想可以直接落地为数据飞轮：我们在前端埋了点赞/点踩和“换一个回答”的隐式反馈，把高频坏例整理成偏好对（Chosen/Rejected），定期做 DPO 轻量对齐。产品经理最关键的工作不是调参，而是定义清楚“什么是好回答”的评测标准，避免模型一味迎合用户却牺牲事实准确性。"
   },
@@ -113,10 +181,26 @@
     "conceptName": "工具调用 (Function Calling / Tool Use)",
     "conceptSummary": "让大模型在需要查实时数据或执行操作时，按约定格式输出结构化的函数调用请求，由外部程序执行并把结果回传给模型，从而突破纯文本对话的边界。",
     "metaphors": [
-      { "storyElement": "空屋子里的名厨", "techTerm": "纯文本大模型", "desc": "擅长推理与表达，但无法直接联网或操作外部系统" },
-      { "storyElement": "桌上的外援目录", "techTerm": "Tool Schema / 函数定义", "desc": "告诉模型有哪些工具、每个工具需要什么参数" },
-      { "storyElement": "格式工整的字条", "techTerm": "结构化 JSON 调用参数", "desc": "模型严格按协议输出函数名与入参，交由代码执行" },
-      { "storyElement": "伙计带回的菜价", "techTerm": "Tool Result 回传", "desc": "外部 API 返回的真实结果，作为模型下一步决策的依据" }
+      {
+        "storyElement": "空屋子里的名厨",
+        "techTerm": "纯文本大模型",
+        "desc": "擅长推理与表达，但无法直接联网或操作外部系统"
+      },
+      {
+        "storyElement": "桌上的外援目录",
+        "techTerm": "Tool Schema / 函数定义",
+        "desc": "告诉模型有哪些工具、每个工具需要什么参数"
+      },
+      {
+        "storyElement": "格式工整的字条",
+        "techTerm": "结构化 JSON 调用参数",
+        "desc": "模型严格按协议输出函数名与入参，交由代码执行"
+      },
+      {
+        "storyElement": "伙计带回的菜价",
+        "techTerm": "Tool Result 回传",
+        "desc": "外部 API 返回的真实结果，作为模型下一步决策的依据"
+      }
     ],
     "pmInterviewScript": "做 Agent 产品时，Function Calling 决定了 AI 是“陪聊”还是“干活”。我在设计工具层时会严控三点：一是工具粒度不能太碎、数量控制在模型选得准的范围，描述写清“何时用、何时不用”；二是把读操作（查库存、查订单）和写操作（退款、发邮件）做权限分级，高风险写入必须引入人类二次确认（Human-in-the-loop）；三是设计好超时和报错的降级提示，避免 Agent 陷入死循环。"
   },
@@ -137,11 +221,66 @@
     "conceptName": "思维链 (Chain-of-Thought, CoT)",
     "conceptSummary": "引导大模型在给出最终结论前，先一步步写出中间推理过程，把复杂问题拆解为连续的局部计算，从而大幅提升数学、逻辑与规划类任务的准确率。",
     "metaphors": [
-      { "storyElement": "三秒脱口报落点", "techTerm": "直接生成 (Direct Prompting)", "desc": "跳过中间步骤直接猜答案，复杂推理极易出错" },
-      { "storyElement": "草稿纸上的每一步", "techTerm": "中间推理 Token (Reasoning Tokens)", "desc": "每写一步都成为下一步的上下文，变相扩展计算量" },
-      { "storyElement": "写到第四行划掉错招", "techTerm": "自我反思与回溯", "desc": "在推理链中发现矛盾并及时修正方向" },
-      { "storyElement": "残局拆解", "techTerm": "测试时计算扩展 (Test-time Compute)", "desc": "用更多的推理步数换取更高的解题上限" }
+      {
+        "storyElement": "三秒脱口报落点",
+        "techTerm": "直接生成 (Direct Prompting)",
+        "desc": "跳过中间步骤直接猜答案，复杂推理极易出错"
+      },
+      {
+        "storyElement": "草稿纸上的每一步",
+        "techTerm": "中间推理 Token (Reasoning Tokens)",
+        "desc": "每写一步都成为下一步的上下文，变相扩展计算量"
+      },
+      {
+        "storyElement": "写到第四行划掉错招",
+        "techTerm": "自我反思与回溯",
+        "desc": "在推理链中发现矛盾并及时修正方向"
+      },
+      {
+        "storyElement": "残局拆解",
+        "techTerm": "测试时计算扩展 (Test-time Compute)",
+        "desc": "用更多的推理步数换取更高的解题上限"
+      }
     ],
     "pmInterviewScript": "在产品设计里，CoT（以及推理模型）本质上是用“延迟和 Token 成本”换“准确率”。我不会在所有场景都开深度思考：像客服改写、信息抽取这类确定性任务直接快速输出；而在复杂方案规划、代码生成、多步审核时才启用推理链，并在前端把思考过程折叠成“正在分析 X → 校验 Y”的进度流，既缓解用户等待焦虑，又提升结果的可信度。"
+  },
+  {
+    "id": "007",
+    "date": "2026-12-19",
+    "track": "llm-core",
+    "title": "河灯上的半句诗",
+    "readTime": "2 min",
+    "coverTheme": "minimal-geometric-amber",
+    "storyParagraphs": [
+      "中秋夜，桥头的婆婆摆摊卖河灯。每盏灯上都题着半句诗，余下的字，买灯人自己摇签来续。每摇出一个字，婆婆就照着灯上已有的字，重新配一筒签。",
+      "卖瓦人家的小闺女挑了一盏，上头写着“明月照”。她踮脚看婆婆配签，九支写着“江”，四支写着“人”，只一支写着“瓦”。婆婆说，往下念，哪个字顺口，哪个字的签就多些。",
+      "小姑娘指着河面，嘟囔道：“方才那几盏，照的都是江。我家的瓦，月亮也照呀。”婆婆听了，把九支“江”减到三支，四支“人”减到两支，那支“瓦”仍旧留着。",
+      "小姑娘捧着竹筒，摇得两条辫子直晃。啪嗒，掉出来的还是个“江”。她和婆婆都笑了。等她放了河灯，沿着石阶往家走，才看见满街的瓦，片片都盛着月亮。"
+    ],
+    "conceptName": "采样温度 (Temperature)",
+    "conceptSummary": "采样温度通过调节模型生成下一个词元时各候选项的概率差距，让低温下的选择更集中，高温下的选择更多样。",
+    "metaphors": [
+      {
+        "storyElement": "灯上已有的字",
+        "techTerm": "上下文（Context）",
+        "desc": "模型依据已经出现的内容，计算接下来各个词元的可能性。"
+      },
+      {
+        "storyElement": "哪个字顺口，哪个字的签就多些",
+        "techTerm": "初始概率分布（Probability Distribution）",
+        "desc": "每个字的签数占总签数的比例，代表它被选中的概率。"
+      },
+      {
+        "storyElement": "把九支“江”减到三支，四支“人”减到两支",
+        "techTerm": "温度缩放（Temperature Scaling）",
+        "desc": "温度从一升到二，原本九比四比一的概率比例变为三比二比一，冷门字也有了更多机会。"
+      },
+      {
+        "storyElement": "掉出来的还是个“江”",
+        "techTerm": "随机采样（Random Sampling）",
+        "desc": "升温改变了每个候选项被选中的机会，最常见的答案依然可能出现。"
+      }
+    ],
+    "pmInterviewScript": "以电商标题生成的模拟评测为例，我把商品参数提取固定在低温，只将标题生成温度从0.3调到0.9。对500款商品各生成5条标题，盲评后每款可用且不重复的标题从2.1条增至3.4条，但参数错误率从1%升至3%。我会增加参数一致性校验，等错误率回落到1%以内再放量。"
   }
 ]
