@@ -6,30 +6,24 @@
 - 纯静态：`index.html` + `style.css` + `app.js` + `data/stories.json`，零服务器、零运维
 - 打卡、已读、收藏、日夜主题全部存在浏览器 localStorage，无需登录
 
-## 🤖 每日全自动更新工作流（已接入本机 Codex）
+## ☁️ 每日全自动云端更新（GitHub Actions，无需开机）
 
-本机已配好每日自动生成与发布流水线（`scripts/daily-publish.mjs` + macOS `launchd` 定时任务 `com.onefable.daily-publish`）：
+仓库已内置云端自动更新工作流（[`.github/workflows/daily-fable.yml`](.github/workflows/daily-fable.yml) + [`scripts/cloud-publish.mjs`](scripts/cloud-publish.mjs)）：
 
-- **自动运行时间**：每天早上 **08:00**（若电脑休眠，唤醒后会自动补跑；若当天已有内容会自动跳过，不会重复发）。
-- **执行链路**：读取已有 `stories.json` 去重 → 均衡轮转 3 大知识库 → 调用本机 `codex exec` 按严格 JSON Schema 创作新寓言 → 校验写入 → 自动 `git commit & push` → GitHub Pages 约 1 分钟自动上线。
-- **查看运行日志**：`tail -n 50 ~/Library/Logs/onefable-daily.log`
+- **自动运行时间**：每天 **北京时间早上 08:00**（UTC `00:00`），完全运行在 GitHub 服务器上，电脑关机也会准时更新。
+- **内置机制**：自动去重已有概念 → 均衡轮转三大知识库 → 失败自动重试 3 次 → 校验写入 `data/stories.json` → 自动提交并触发 GitHub Pages 上线。
+- **一键启用（只需配 1 个 Secret）**：
+  打开仓库 **Settings → Secrets and variables → Actions → New repository secret**，以下两种方式任选其一：
+  - **方式 A（推荐，有免费额度）：Google Gemini API**
+    - `GEMINI_API_KEY`：填你的 Gemini API Key（可在 https://aistudio.google.com/apikey 免费申请）
+    - `GEMINI_MODEL`（可选）：默认 `gemini-2.5-flash`
+  - **方式 B：DeepSeek / OpenAI / OpenRouter 等 OpenAI 兼容接口**
+    - `LLM_API_KEY`：填你的 API Key
+    - `LLM_BASE_URL`（可选）：默认 `https://api.openai.com/v1`（用 DeepSeek 填 `https://api.deepseek.com/v1`）
+    - `LLM_MODEL`（可选）：默认 `gpt-4o-mini`（DeepSeek 默认 `deepseek-chat`）
+- **手动触发 / 批量囤稿**：在仓库 **Actions → Daily OneFable Auto-Publish → Run workflow**，可随时点击立即生成 1 篇，或在 `days` 里填 `7` 一次性囤好未来一周（自动按日期定时解锁）。
 
-常用手动命令：
-
-```bash
-# 立即为今天生成 1 篇并推送（当天已有会自动跳过）
-node scripts/daily-publish.mjs
-
-# 一次性批量囤未来 7 篇（自动排好未来 7 天日期，每天到点自动解锁）
-node scripts/daily-publish.mjs --days 7
-
-# 只生成到本地预览，暂不推送
-node scripts/daily-publish.mjs --no-push --force
-
-# 暂停 / 重新开启每天 08:00 自动任务
-launchctl bootout gui/$(id -u)/com.onefable.daily-publish
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.onefable.daily-publish.plist
-```
+> 本机也保留了 `scripts/daily-publish.mjs`（调用本机 Codex CLI），需要本地生成时仍可手动运行 `node scripts/daily-publish.mjs --days 7`。
 
 ## ✍️ 手动编辑更新（约 1 分钟）
 

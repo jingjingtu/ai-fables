@@ -1,0 +1,65 @@
+name: Daily OneFable Auto-Publish
+
+on:
+  schedule:
+    # 每天北京时间 08:00（UTC 00:00）自动运行
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: '一次生成几天的内容（默认 1，最多 14）'
+        required: false
+        default: '1'
+      force:
+        description: '即使今天已有内容也强制顺延生成'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: onefable-daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate new fable
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          INPUT_DAYS: ${{ inputs.days || '1' }}
+          INPUT_FORCE: ${{ inputs.force || 'false' }}
+        run: |
+          ARGS="--days ${INPUT_DAYS}"
+          if [ "${INPUT_FORCE}" = "true" ]; then
+            ARGS="${ARGS} --force"
+          fi
+          node scripts/cloud-publish.mjs ${ARGS}
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet data/stories.json; then
+            echo "No new story generated; nothing to commit."
+            exit 0
+          fi
+          TITLE=$(node -e "const d=JSON.parse(require('fs').readFileSync('data/stories.json','utf8'));const last=d[d.length-1];console.log(last.id+'《'+last.title+'》')")
+          git config user.name "OneFable Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/stories.json
+          git commit -m "content: 云端自动发布 ${TITLE}"
+          git push origin main
