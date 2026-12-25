@@ -111,13 +111,14 @@ function buildPrompt(stories, track, preferredTheme) {
         { storyElement: '...', techTerm: '...', desc: '...' },
         { storyElement: '...', techTerm: '...', desc: '...' }
       ],
-      pmInterviewScript: '100-150字第一人称AI产品经理面试实战话术，包含真实取舍思考与量化指标'
+      pmInterviewScript: '100-150字AI产品经理假设性面试话术，必须以“我会”开头，描述决策取舍、拟采用的验证方法和指标名称，不宣称已做过项目或已取得结果，不写未经验证的数值'
     }, null, 2),
     '',
     '【创作红线】：',
     '1. storyParagraphs 必须恰好 4 段，文风克制优雅像纸书短篇，全文绝对不出现任何英文或 AI 技术名词。',
     '2. metaphors 恰好 4 条，每条的 storyElement 必须能在 storyParagraphs 中找到对应原词。',
-    '3. coverTheme 必须是以下之一：' + THEMES.join(' / ')
+    '3. coverTheme 必须是以下之一：' + THEMES.join(' / '),
+    '4. pmInterviewScript 只写假设性方案，必须以“我会”开头；用未来/条件语气，描述如何验证正确率、误改率、延迟、成本等。不虚构个人工作经历、上线成果、实验数据或量化改善；仅写指标名称，不填具体数字、百分比或倍数。'
   ].join('\n');
 }
 
@@ -213,6 +214,23 @@ async function generateWithRetry(prompt, existing) {
   throw lastErr;
 }
 
+// Generated stories have no supplied project evidence. Keep interview examples prospective.
+// This is a conservative lexical gate, not a fact-checker or a guarantee of truth.
+function validateInterviewScript(value) {
+  const text = value.trim();
+  if (!text.startsWith('我会')) {
+    throw new Error('pmInterviewScript 必须以“我会”开头，明确是假设性方案');
+  }
+  if (!/(验证|评测|对照|比较|记录|观察|指标|测试|校验)/.test(text)) {
+    throw new Error('pmInterviewScript 必须写明可验证的评估方法或指标');
+  }
+  const historicalClaims = /(在实际产品中|在我负责的|我们(?:曾|已经|已|做过|上线了|采用了|实现了|设计了)|我(?:曾|已经|已|做过|上线了|通过设计|主导了|参与了)|(?:上线|试点|实验|评测|测试|盲评|对照)后[^。；;]*(?:发现|结果显示|取得|实现|从[^。；;]{0,24}到)|(?:实测|数据显示|结果表明|实际结果|统计结果)[^。；;]*(?:提升|降低|下降|减少|提高|缩短|增加|达到))/;
+  const numericClaims = /[0-9０-９]|[%％]|百分之|千分之|[一二两三四五六七八九十百千万零〇]+(?:点[一二两三四五六七八九十百千万零〇]+)?(?:成|倍|个百分点)|一半/;
+  if (historicalClaims.test(text) || numericClaims.test(text)) {
+    throw new Error('pmInterviewScript 不得声称真实项目成果或写入未经证实的量化数值');
+  }
+}
+
 function validateStory(story, existing) {
   if (!story || typeof story !== 'object') throw new Error('生成结果不是对象');
   for (const key of ['title', 'conceptName', 'conceptSummary', 'pmInterviewScript']) {
@@ -220,6 +238,7 @@ function validateStory(story, existing) {
       throw new Error(`缺少必填字段：${key}`);
     }
   }
+  validateInterviewScript(story.pmInterviewScript);
   if (!Array.isArray(story.storyParagraphs) || story.storyParagraphs.length !== 4) {
     throw new Error('storyParagraphs 必须恰好为 4 段');
   }
